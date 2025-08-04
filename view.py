@@ -12,7 +12,7 @@ class CameraView(ctk.CTk):
         super().__init__()
         self.controller = controller
 
-        self.title("推し撮り")
+        self.title("")
         self.wm_attributes("-topmost", True)
         self.screen_width, self.screen_height = self.screen_info()
         self.geometry("640x480")
@@ -25,11 +25,12 @@ class CameraView(ctk.CTk):
 
     def create_frame(self, width: int, height: int) -> None:
         self.wm_attributes("-transparentcolor", "white")
-        tk.Frame(
+        self.frame = tk.Frame(
             self,
             background="white",
             width=width,
-            height=height).pack(expand=False, padx=10, pady=10)
+            height=height)
+        self.frame.pack(expand=False, padx=10, pady=10)
 
     def snapshoot(self, event: None) -> None:
         self.update()

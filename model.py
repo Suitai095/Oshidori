@@ -1,9 +1,8 @@
+import os
 from typing import Tuple
 from datetime import datetime
 
-from PIL import ImageGrab
-
-import publics
+from PIL import ImageGrab, Image
 
 
 class SnapshotSizeModel:
@@ -42,22 +41,30 @@ class SnapshotSizeModel:
         return value + screen_pos + offset1 - offset2
 
 
-class ShapShootModel:
-
-    def __call__(self, sx: int, sy: int, ex: int, ey: int) -> None:
-        prism = ImageGrab.grab(bbox=(sx, sy, ex, ey))
-
-        timestamp = publics.print_timestamp()
-
-        prism.save(f'Screenshot_{timestamp}.png', 'PNG')
+def photograph_snapshot(sx: int, sy: int, ex: int, ey: int) -> Image:
+    try:
+        image = ImageGrab.grab(bbox=(sx, sy, ex, ey))
+        return image
+    except Exception as e:
+        raise RuntimeError("Failed to capture screenshot") from e
 
 
-# Definication of Functions.
-def print_ymd() -> str:
+def save_snapshot(image: Image, full_path: str) -> None:
+    try:
+        if image is not None:
+            image.save(full_path, 'PNG')
+    except Exception as e:
+        raise RuntimeError(f"Failed to save screenshot: {full_path}") from e
+
+
+def printing_timestamp() -> Tuple[str, str]:
     dt = datetime.now()
-    return dt.strftime('%Y%m%d')
+    ymd = dt.strftime('%Y%m%d')
+    hms = dt.strftime('%H%M%S')
+    return ymd, hms
 
 
-def print_hms() -> str:
-    dt = datetime.now()
-    return dt.strftime('%H%M%S')
+def create_directory(ymd: str) -> str:
+    home_directory = os.path.expanduser("~")
+    directory = f'{home_directory}\\Pictures\\Oshidori\\{ymd}'
+    return directory

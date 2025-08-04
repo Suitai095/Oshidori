@@ -1,14 +1,15 @@
+import os
 from typing import Tuple
 
 from model import SnapshotSizeModel
-from model import ShapShootModel
+from model import photograph_snapshot, printing_timestamp
+from model import save_snapshot, create_directory
 
 
 class Controller:
 
     def __init__(self) -> None:
         self.ssm_model = SnapshotSizeModel()
-        self.snp_model = ShapShootModel()
 
     def calculate_snapshot_size(
         self,
@@ -29,5 +30,15 @@ class Controller:
         sx, sy = self.ssm_model.start_coordinates(screen_x_pos, screen_y_pos)
         ex, ey = self.ssm_model.end_coordinates(
             window_width, window_height, screen_x_pos, screen_y_pos)
-        print(sx, sy, ex, ey)
-        self.snp_model(sx, sy, ex, ey)
+
+        ymd, hms = printing_timestamp()
+        filename = f'Screenshot_{ymd}_{hms}.png'
+
+        image = photograph_snapshot(sx, sy, ex, ey)
+        save_directory = create_directory(ymd)
+
+        if not os.path.exists(save_directory):
+            os.makedirs(save_directory)
+
+        full_path = os.path.join(save_directory, filename)
+        save_snapshot(image, f'{full_path}.png')
